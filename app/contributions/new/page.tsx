@@ -34,6 +34,9 @@ export default function NewContributionPage() {
   const [example, setExample] = useState("");
   const [exampleTranslation, setExampleTranslation] = useState("");
   const [notes, setNotes] = useState("");
+  const [sourceDescription, setSourceDescription] = useState("");
+  const [sourceUrl, setSourceUrl] = useState("");
+  const [permissionNote, setPermissionNote] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -104,6 +107,9 @@ export default function NewContributionPage() {
       example_sentence: example.trim() || null,
       example_translation_fr: exampleTranslation.trim() || null,
       notes: notes.trim() || null,
+      source_description: sourceDescription.trim() || null,
+      source_url: sourceUrl.trim() || null,
+      source_permission_note: permissionNote.trim() || null,
       status: "pending",
       rights_status: "pending",
     });
@@ -123,6 +129,9 @@ export default function NewContributionPage() {
     setExample("");
     setExampleTranslation("");
     setNotes("");
+    setSourceDescription("");
+    setSourceUrl("");
+    setPermissionNote("");
     setBusy(false);
   }
 
@@ -219,6 +228,18 @@ export default function NewContributionPage() {
               <textarea id="notes" rows={3} maxLength={3000} value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Contexte d'utilisation, source connue ou précisions utiles" />
             </div>
 
+            <div className="field">
+              <label htmlFor="sourceDescription">Source ou origine de l’information</label>
+              <textarea id="sourceDescription" rows={2} maxLength={1000} value={sourceDescription} onChange={(event) => setSourceDescription(event.target.value)} placeholder="Connaissance familiale, entretien, ouvrage ou publication..."/>
+            </div>
+            <div className="field">
+              <label htmlFor="sourceUrl">Lien vers la source (facultatif)</label>
+              <input id="sourceUrl" type="url" maxLength={2048} value={sourceUrl} onChange={(event) => setSourceUrl(event.target.value)} placeholder="https://..."/>
+            </div>
+            <div className="field">
+              <label htmlFor="permissionNote">Précisions sur les droits et l’autorisation</label>
+              <textarea id="permissionNote" rows={2} maxLength={1000} value={permissionNote} onChange={(event) => setPermissionNote(event.target.value)} placeholder="Précisez si le contenu est personnel, librement partageable ou soumis à autorisation..."/>
+            </div>
             <div className="notice">
               Après l'envoi, votre proposition sera enregistrée avec le statut « En attente ».
               La validation communautaire et l'autorisation d'utilisation des données sont
