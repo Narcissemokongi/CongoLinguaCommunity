@@ -6,6 +6,11 @@ export const metadata: Metadata = {
   title: "CongoLingua Community",
   description: "Collectez et documentez des données linguistiques pour construire une intelligence artificielle congolaise.",
   applicationName: "CongoLingua Community",
+  icons: {
+    icon: "/logo-congolingua.png",
+    shortcut: "/logo-congolingua.png",
+    apple: "/logo-congolingua.png",
+  },
 };
 
 export const viewport: Viewport = {
