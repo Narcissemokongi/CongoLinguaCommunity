@@ -1,6 +1,7 @@
-const CACHE_NAME = "congolingua-shell-v1";
+const CACHE_NAME = "congolingua-shell-v2";
 const OFFLINE_URL = "/offline.html";
-const APP_SHELL = [OFFLINE_URL, "/icon.svg"];
+const LOGO_URL = "/logo-congolingua.png";
+const APP_SHELL = [OFFLINE_URL, LOGO_URL];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -39,7 +40,7 @@ self.addEventListener("fetch", (event) => {
   const isStaticAsset =
     url.pathname.startsWith("/_next/static/") ||
     url.pathname.startsWith("/fonts/") ||
-    url.pathname === "/icon.svg";
+    url.pathname === LOGO_URL;
 
   if (!isStaticAsset) return;
 
