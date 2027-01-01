@@ -408,3 +408,38 @@ button:disabled { opacity: .65; cursor: not-allowed; transform: none; }
   .member-avatar { width: 82px; height: 82px; flex-basis: 82px; font-size: 34px; }
   .member-summary { grid-template-columns: 1fr; margin-bottom: 34px; }
 }
+
+
+/* Espace de modération */
+.moderation-page { max-width: 1040px; }
+.moderation-page > h1, .moderation-denied h1 { margin: 14px 0 10px; color: var(--green-deep); font-family: Georgia, "Times New Roman", serif; font-size: clamp(36px,5vw,52px); letter-spacing: -.045em; }
+.moderation-intro { max-width: 760px; color: var(--muted); line-height: 1.75; }
+.moderation-denied { max-width: 620px; padding: 34px; border: 1px solid var(--line); border-radius: 22px; background: var(--paper); }
+.moderation-denied p { color: var(--muted); line-height: 1.7; margin-bottom: 22px; }
+.moderation-stats { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; margin: 28px 0; }
+.moderation-stats article { display: grid; gap: 5px; padding: 21px 24px; border: 1px solid var(--line); border-radius: 17px; background: var(--paper); }
+.moderation-stats strong { color: var(--green); font-family: Georgia,serif; font-size: 34px; }
+.moderation-stats span { color: var(--muted); font-size: 12px; }
+.moderation-filter { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 26px 0 20px; padding: 17px; border: 1px solid var(--line); border-radius: 15px; background: rgba(255,254,250,.8); }
+.moderation-filter label, .moderation-controls label { display: grid; gap: 7px; color: #34483e; font-size: 12px; font-weight: 800; }
+.moderation-filter select, .moderation-controls select { min-height: 42px; padding: 0 12px; border: 1px solid #dce3dc; border-radius: 10px; color: var(--ink); background: white; font: inherit; font-size: 13px; }
+.moderation-list { display: grid; gap: 16px; }
+.moderation-card { padding: 23px 25px; border: 1px solid var(--line); border-radius: 19px; background: var(--paper); box-shadow: 0 8px 26px rgba(18,60,50,.035); }
+.moderation-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 15px; }
+.moderation-card-head > div { display: grid; gap: 6px; }
+.moderation-reason { color: var(--green-deep); font-weight: 850; }
+.moderation-details { margin: 15px 0; color: var(--muted); font-size: 13px; line-height: 1.7; white-space: pre-wrap; }
+.moderation-contribution { margin-top: 18px; padding: 18px; border-radius: 14px; background: #f8f6ef; }
+.moderation-contribution h3 { margin: 12px 0 5px; color: var(--green-deep); font-family: Georgia,serif; font-size: 25px; }
+.moderation-contribution p { margin: 6px 0; color: #58675e; font-size: 13px; line-height: 1.6; }
+.moderation-controls { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin: 17px 0; }
+.moderation-controls label select { width: 100%; }
+.moderation-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+@media (max-width: 600px) {
+  .moderation-stats, .moderation-controls { grid-template-columns: 1fr; }
+  .moderation-card { padding: 18px; }
+  .moderation-card-head { flex-direction: column; }
+  .moderation-filter { align-items: stretch; flex-direction: column; }
+  .moderation-filter select { width: 100%; }
+  .moderation-actions .btn { flex: 1 1 42%; }
+}
