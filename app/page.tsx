@@ -100,6 +100,7 @@ export default function HomePage() {
           <BrandLogo priority />
 
           <div className="nav-actions">
+            <Link href="/community" className="nav-explore">Explorer</Link>
             {!loading && user ? (
               <>
                 <span className="welcome">
@@ -173,7 +174,26 @@ export default function HomePage() {
           <div className="hero-note">
             Gratuit · Ouvert à tous · Construit par la communauté
           </div>
+          <div className="hero-mobile-link">
+            <Link href="/community">Explorer le catalogue <span aria-hidden="true">↗</span></Link>
+          </div>
         </div>
+        <aside className="hero-visual" aria-label="Les langues disponibles dans CongoLingua Community">
+          <div className="hero-visual-orbit"></div>
+          <div className="hero-visual-card">
+            <span className="hero-visual-kicker">UN PATRIMOINE VIVANT</span>
+            <strong>4 langues.<br />Des milliers de voix.</strong>
+            <p>Chaque communauté détient une partie de notre mémoire.</p>
+            <div className="hero-language-list">
+              <span><b>L</b> Lingala</span>
+              <span><b>K</b> Kikongo</span>
+              <span><b>S</b> Swahili congolais</span>
+              <span><b>T</b> Tshiluba</span>
+            </div>
+            <Link href="/community" className="hero-visual-link">Découvrir le catalogue <span aria-hidden="true">↗</span></Link>
+          </div>
+          <span className="hero-visual-stamp">RDC<br />CULTURE<br />& MÉMOIRE</span>
+        </aside>
       </section>
 
       <section className="languages-section container" id="langues">
