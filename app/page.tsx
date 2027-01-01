@@ -179,7 +179,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="languages-section container">
+      <section className="languages-section container" id="langues">
         <div className="section-heading">
           <span className="eyebrow">Nos langues nationales</span>
           <h2>Une diversité à préserver</h2>
