@@ -7,9 +7,9 @@ import BrandLogo from "@/components/brand-logo";
 import { createClient } from "@/lib/supabase/client";
 
 type Member = { user_id: string; email: string | null; display_name: string; role: "member" | "moderator" | "admin"; joined_at: string; is_suspended: boolean; banned_until: string | null };
-type Audit = { event_type: string; actor_email: string | null; old_role: string | null; new_role: string | null; reason: string | null; created_at: string };
+type Audit = { event_type: string; actor_email: string | null; old_role: string | null; new_role: string | null; reason: string | null; created_at: string };\ntype QualityRow = { contribution_id: string; term: string; language_name: string; contribution_type: string; status: string; rights_status: string; submitted_at: string; author_name: string; missing_definition: boolean; missing_translation: boolean; missing_source: boolean; rights_not_authorized: boolean; possible_duplicates: number; quality_flags: string[] };
 type Language = { id: string; code: string; name_fr: string; native_name: string; is_active: boolean };
-type Region = { id: string; code: string; name_fr: string; region_type: string };
+type Region = { id: string; code: string | null; name_fr: string; region_type: string; parent_region_id?: string | null };
 
 export default function AdminPage() {
   const router = useRouter();
@@ -26,7 +26,7 @@ export default function AdminPage() {
   const [error, setError] = useState(false);
   const [auditFor, setAuditFor] = useState("");
   const [auditRows, setAuditRows] = useState<Audit[]>([]);
-  const [auditLoading, setAuditLoading] = useState(false);
+  const [auditLoading, setAuditLoading] = useState(false);\n  const [qualityRows, setQualityRows] = useState<QualityRow[]>([]);\n  const [qualityLoading, setQualityLoading] = useState(false);\n  const [qualityFilter, setQualityFilter] = useState("all");
 
   const load = useCallback(async () => {
     setLoading(true); setMessage(""); setError(false);
@@ -49,7 +49,7 @@ export default function AdminPage() {
     setMembers(rows);
     setLanguages((languageResult.data ?? []) as Language[]);
     setRegions((regionResult.data ?? []) as Region[]);
-    setStats({members:userCount.count ?? 0,contributions:contributionCount.count ?? 0,pending:pendingCount.count ?? 0,reports:reportCount.count ?? 0,suspended:rows.filter(m=>m.is_suspended).length});
+    setStats({members:userCount.count ?? 0,contributions:contributionCount.count ?? 0,pending:pendingCount.count ?? 0,reports:reportCount.count ?? 0,suspended:rows.filter(m=>m.is_suspended).length});\n    const {data:qualityData,error:qualityError}=await supabase.rpc("admin_contribution_quality");\n    if(qualityError){setError(true);setMessage("Analyse qualité indisponible : "+qualityError.message);}\n    setQualityRows((qualityData??[]) as QualityRow[]);
     setLoading(false);
   },[router,supabase]);
 
@@ -111,6 +111,17 @@ export default function AdminPage() {
     setError(!!e);setMessage(e?e.message:(r?"Région mise à jour.":"Région ajoutée."));await load();
   }
 
+  const qualityCounts = {
+    incomplete: qualityRows.filter(q=>q.missing_definition||q.missing_translation).length,
+    missingSource: qualityRows.filter(q=>q.missing_source).length,
+    rights: qualityRows.filter(q=>q.rights_not_authorized).length,
+    duplicates: qualityRows.filter(q=>Number(q.possible_duplicates)>0).length,
+  };
+  const visibleQuality = qualityRows.filter(q => qualityFilter==="all" ||
+    (qualityFilter==="incomplete"&&(q.missing_definition||q.missing_translation)) ||
+    (qualityFilter==="source"&&q.missing_source) ||
+    (qualityFilter==="rights"&&q.rights_not_authorized) ||
+    (qualityFilter==="duplicates"&&Number(q.possible_duplicates)>0));
   const shown=members.filter(m=>(m.display_name+" "+(m.email??"")).toLowerCase().includes(filter.toLowerCase()));
   if(loading) return <main className="shell section"><p role="status">Vérification des droits administrateur…</p></main>;
 
@@ -142,6 +153,29 @@ export default function AdminPage() {
         <div className="admin-reference-grid">{languages.map(l=><article className="admin-reference" key={l.id}><strong>{l.name_fr}</strong><span>{l.native_name} · {l.code}</span><small>{l.is_active?"Active":"Désactivée"}</small><button className="btn btn-outline btn-small" type="button" disabled={busy===l.id} onClick={()=>void manageLanguage(l)}>Modifier</button></article>)}</div>
         <div className="moderation-section-heading"><div><span className="eyebrow">COUVERTURE GÉOGRAPHIQUE</span><h2>Régions enregistrées</h2></div><span>{regions.length} régions</span></div><button className="btn btn-primary btn-small" type="button" onClick={()=>void manageRegion()}>Ajouter une région</button>
         <div className="admin-reference-grid">{regions.map(r=><article className="admin-reference" key={r.id}><strong>{r.name_fr}</strong><span>{r.code}</span><small>{r.region_type}</small><button className="btn btn-outline btn-small" type="button" onClick={()=>void manageRegion(r)}>Modifier</button></article>)}</div>
+        <div className="moderation-section-heading"><div><span className="eyebrow">CONTRÔLE DU CORPUS</span><h2>Qualité des contributions</h2></div><span>{qualityRows.length} analysées · maximum 500</span></div>
+        <p className="moderation-intro">Cette analyse signale les informations à compléter et les doublons possibles. Elle ne supprime ni ne rejette automatiquement aucune contribution.</p>
+        <div className="moderation-stats admin-stats">
+          <article><strong>{qualityCounts.incomplete}</strong><span>Définition ou traduction absente</span></article>
+          <article><strong>{qualityCounts.missingSource}</strong><span>Source non renseignée</span></article>
+          <article><strong>{qualityCounts.rights}</strong><span>Droits non autorisés</span></article>
+          <article><strong>{qualityCounts.duplicates}</strong><span>Doublons potentiels</span></article>
+        </div>
+        <div className="admin-toolbar">
+          <select aria-label="Filtrer les problèmes de qualité" value={qualityFilter} onChange={e=>setQualityFilter(e.target.value)}>
+            <option value="all">Tous les résultats</option><option value="incomplete">Informations incomplètes</option><option value="source">Sources manquantes</option><option value="rights">Droits à vérifier</option><option value="duplicates">Doublons potentiels</option>
+          </select>
+          <button className="btn btn-outline btn-small" type="button" disabled={qualityLoading} onClick={async()=>{setQualityLoading(true);const {data,error:e}=await supabase.rpc("admin_contribution_quality");if(e){setError(true);setMessage(e.message);}else setQualityRows((data??[]) as QualityRow[]);setQualityLoading(false);}}>{qualityLoading?"Analyse…":"Relancer l’analyse"}</button>
+        </div>
+        <div className="admin-quality-list">
+          {visibleQuality.map(q=><article className="admin-quality-card" key={q.contribution_id}>
+            <div><strong>{q.term}</strong><span>{q.language_name} · {q.contribution_type} · par {q.author_name}</span><small>Statut : {q.status} · Droits : {q.rights_status}</small></div>
+            <div className="admin-quality-flags">{q.quality_flags.length?q.quality_flags.map(flag=><span key={flag}>{flag}</span>:<span className="quality-ok">Aucun problème détecté dans les contrôles disponibles</span>}</div>
+            {Number(q.possible_duplicates)>0&&<small>{q.possible_duplicates} doublon(s) potentiel(s) dans la même langue et le même type.</small>}
+            <Link className="btn btn-outline btn-small" href={"/community"}>Examiner dans la communauté</Link>
+          </article>)}
+          {visibleQuality.length===0&&<div className="community-empty"><h3>Aucun résultat dans cette catégorie</h3><p>Essayez un autre filtre ou relancez l’analyse.</p></div>}
+        </div>
         <p className="admin-note">Les suspensions sont appliquées par Supabase Auth côté serveur. Les décisions de rôle et de statut sont historisées. Un administrateur ne peut pas suspendre son propre compte ni suspendre un autre administrateur depuis cet écran.</p>
       </>}
     </section>
