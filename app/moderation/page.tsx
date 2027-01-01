@@ -79,12 +79,13 @@ export default function ModerationPage() {
 
   const loadQueue = useCallback(async () => {
     setLoading(true);
-    const { data: auth } = await supabase.auth.getUser();
-    if (!auth.user) {
+    const { data: auth } = await supabase.auth.getSession();
+    const currentUser = auth.session?.user;
+    if (!currentUser) {
       router.replace("/login");
       return;
     }
-    setUser(auth.user);
+    setUser(currentUser);
 
     const { data: access, error: accessError } = await supabase.rpc("current_user_can_moderate");
     if (accessError || access !== true) {
@@ -119,24 +120,20 @@ export default function ModerationPage() {
 
     const contributionIds = Array.from(new Set([...rows.map((row) => row.contribution_id), ...(reviewRows ?? []).map((row: ReviewItem) => row.id), ...proposalList.map((proposal) => proposal.contribution_id), ...proposalList.map((proposal) => proposal.duplicate_target_id).filter((id): id is string => Boolean(id))]));
     const reporterIds = Array.from(new Set([...rows.map((row) => row.reporter_id), ...(reviewRows ?? []).map((row: ReviewItem) => row.submitted_by), ...proposalList.map((proposal) => proposal.proposed_by)]));
-    if (contributionIds.length) {
-      const { data } = await supabase.from("contributions")
-        .select("id, term, translation_fr, definition, status, rights_status, language_id, submitted_by")
-        .in("id", contributionIds);
-      const map: Record<string, Contribution> = {};
-      (data ?? []).forEach((item: Contribution) => { map[item.id] = item; });
-      setContributions(map);
-    } else {
-      setContributions({});
-    }
-    if (reporterIds.length) {
-      const { data } = await supabase.from("profiles").select("id, display_name").in("id", reporterIds);
-      const map: Record<string, Profile> = {};
-      (data ?? []).forEach((item: Profile) => { map[item.id] = item; });
-      setProfiles(map);
-    } else {
-      setProfiles({});
-    }
+    const [contributionDetails, profileDetails] = await Promise.all([
+      contributionIds.length
+        ? supabase.from("contributions").select("id, term, translation_fr, definition, status, rights_status, language_id, submitted_by").in("id", contributionIds)
+        : Promise.resolve({ data: [] as Contribution[] }),
+      reporterIds.length
+        ? supabase.from("profiles").select("id, display_name").in("id", reporterIds)
+        : Promise.resolve({ data: [] as Profile[] }),
+    ]);
+    const contributionMap: Record<string, Contribution> = {};
+    (contributionDetails.data ?? []).forEach((item: Contribution) => { contributionMap[item.id] = item; });
+    setContributions(contributionMap);
+    const profileMap: Record<string, Profile> = {};
+    (profileDetails.data ?? []).forEach((item: Profile) => { profileMap[item.id] = item; });
+    setProfiles(profileMap);
     setLoading(false);
   }, [router, supabase]);
 
