@@ -19,8 +19,8 @@ export default function BrandLogo({
       <Image
         src="/logo-congolingua.png"
         alt="Logo CongoLingua Community"
-        width={220}
-        height={100}
+        width={280}
+        height={128}
         priority={priority}
         className="brand-logo-image"
       />
