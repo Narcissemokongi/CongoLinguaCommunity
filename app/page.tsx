@@ -135,10 +135,6 @@ export default function HomePage() {
 
       <section className="hero container">
         <div className="hero-content">
-          <span className="eyebrow">
-            À la source d'une intelligence artificielle congolaise
-          </span>
-
           <h1>
             Nos langues.
             <br />
@@ -229,8 +225,16 @@ export default function HomePage() {
                 </p>
 
                 <p>
-                  {language.description ||
-                    "Participez à la collecte et à la valorisation de cette langue."}
+                  {language.code === "kikongo"
+                    ? "Collecter des mots, expressions, phrases, traductions et variantes régionales pour apprendre à notre modèle à comprendre la diversité du Kikongo."
+                    : language.code === "lingala"
+                    ? "Rassembler des données linguistiques variées pour permettre à notre modèle de comprendre, traduire et générer du contenu en Lingala."
+                    : language.code === "swahili_cd"
+                    ? "Documenter les mots, expressions et particularités du Swahili parlé en RDC pour développer une IA adaptée à ses usages locaux."
+                    : language.code === "tshiluba"
+                    ? "Constituer des données structurées et diversifiées pour apprendre à notre modèle à comprendre, traduire et produire du contenu en Tshiluba."
+                    : language.description ||
+                      "Contribuez à la collecte de données pour entraîner notre modèle d'intelligence artificielle."}
                 </p>
               </article>
             ))}
