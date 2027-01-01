@@ -1379,3 +1379,51 @@ input:focus, select:focus, textarea:focus {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+
+/* ── Header et logo plus visibles, y compris sur mobile ── */
+.navbar .brand-logo-image,
+.topbar .brand-logo-image {
+  width: 228px;
+  max-height: 92px;
+}
+
+.navbar,
+.topbar {
+  min-height: 100px;
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+
+@media (max-width: 700px) {
+  .navbar,
+  .topbar {
+    min-height: 88px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    gap: 10px;
+  }
+
+  .navbar .brand-logo-image,
+  .topbar .brand-logo-image {
+    width: 168px;
+    max-height: 68px;
+  }
+
+  .nav-actions {
+    gap: 7px;
+  }
+}
+
+@media (max-width: 380px) {
+  .navbar .brand-logo-image,
+  .topbar .brand-logo-image {
+    width: 148px;
+    max-height: 62px;
+  }
+
+  .navbar,
+  .topbar {
+    min-height: 82px;
+  }
+}
