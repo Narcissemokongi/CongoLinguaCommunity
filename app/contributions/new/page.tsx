@@ -46,16 +46,16 @@ export default function NewContributionPage() {
     let active = true;
 
     async function loadFormData() {
-      const { data: authData, error: authError } = await supabase.auth.getUser();
+      const { data: authData } = await supabase.auth.getSession();
+      const currentUser = authData.session?.user;
 
       if (!active) return;
-
-      if (authError || !authData.user) {
+      if (!currentUser) {
         router.replace("/login");
         return;
       }
 
-      setUser(authData.user);
+      setUser(currentUser);
 
       const [{ data: languageData, error: languageError }, { data: regionData }] =
         await Promise.all([
