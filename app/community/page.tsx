@@ -164,6 +164,47 @@ export default function CommunityPage() {
     setBusyId("");
   }
 
+  async function proposeCorrection(item: Contribution) {
+    if (!user) { router.push("/login"); return; }
+    const fields = [
+      ["definition", "Nouvelle définition", item.definition ?? ""],
+      ["translation_fr", "Nouvelle traduction française", item.translation_fr ?? ""],
+      ["variant_name", "Variante", item.variant_name ?? ""],
+      ["example_sentence", "Nouvel exemple", item.example_sentence ?? ""],
+      ["example_translation_fr", "Traduction de l’exemple", item.example_translation_fr ?? ""],
+      ["notes", "Notes", item.notes ?? ""],
+    ] as const;
+    const correction: Record<string,string> = {};
+    for (const [key,label,current] of fields) {
+      const value=window.prompt(label+" (laisser vide pour ignorer)",current);
+      if(value===null)return;
+      if(value.trim())correction[key]=value.trim();
+    }
+    if(!Object.keys(correction).length){setError(true);setMessage("Renseignez au moins une correction.");return;}
+    setBusyId(item.id);setError(false);setMessage("");
+    const {error:proposalError}=await supabase.from("contribution_proposals").insert({contribution_id:item.id,proposed_by:user.id,proposal_type:"correction",correction_data:correction,details:"Proposition de correction communautaire"});
+    if(proposalError){setError(true);setMessage("Proposition non envoyée : "+proposalError.message);}
+    else setMessage("Votre proposition de correction a été envoyée aux modérateurs.");
+    setBusyId("");
+  }
+
+  async function proposeDuplicate(item: Contribution) {
+    if(!user){router.push("/login");return;}
+    const candidates=items.filter(other=>other.id!==item.id&&other.language_id===item.language_id&&other.contribution_type===item.contribution_type&&other.status!=="archived");
+    if(!candidates.length){setError(true);setMessage("Aucune autre contribution compatible à comparer.");return;}
+    const choices=candidates.map((candidate,index)=>String(index+1)+". "+candidate.term+" — "+(candidate.translation_fr??"sans traduction")).join("\\n");
+    const answer=window.prompt("Choisissez le numéro de la contribution identique :\\n"+choices);
+    if(answer===null)return;
+    const index=Number(answer)-1;
+    if(!Number.isInteger(index)||index<0||index>=candidates.length){setError(true);setMessage("Numéro invalide.");return;}
+    const target=candidates[index];
+    const details=window.prompt("Pourquoi ces propositions semblent-elles être des doublons ? (facultatif)")??"";
+    setBusyId(item.id);setError(false);setMessage("");
+    const {error:proposalError}=await supabase.from("contribution_proposals").insert({contribution_id:item.id,proposed_by:user.id,proposal_type:"duplicate",duplicate_target_id:target.id,correction_data:{},details:details.trim()||null});
+    if(proposalError){setError(true);setMessage("Signalement non envoyé : "+proposalError.message);}
+    else setMessage("Le doublon potentiel a été transmis aux modérateurs.");
+    setBusyId("");
+  }
   const languageName = (id: string) => languages.find((language) => language.id === id)?.name_fr ?? "Langue";
   const regionName = (id: string | null) => id ? regions.find((region) => region.id === id)?.name_fr ?? "" : "";
 
@@ -255,6 +296,12 @@ export default function CommunityPage() {
                   )}
                   {item.notes && <p className="community-detail"><strong>Contexte :</strong> {item.notes}</p>}
 
+                  {user && !own && item.status !== "archived" && (
+                    <div className="community-proposal-actions">
+                      <button className="btn btn-outline btn-small" disabled={busyId===item.id} onClick={()=>void proposeCorrection(item)}>Proposer une correction</button>
+                      <button className="btn btn-light btn-small" disabled={busyId===item.id} onClick={()=>void proposeDuplicate(item)}>Signaler un doublon</button>
+                    </div>
+                  )}
                   <div className="community-card-bottom">
                     <div className="community-author-date">
                       {profiles[item.submitted_by] ? (
