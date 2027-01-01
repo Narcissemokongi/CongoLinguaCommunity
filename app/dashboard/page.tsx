@@ -201,6 +201,17 @@ export default function DashboardPage() {
           </article>
 
           <article className="language-card">
+            <h3>Consulter les contributions</h3>
+            <p>
+              Parcourez les mots et expressions proposés par les membres.
+              Confirmez les usages que vous connaissez ou signalez les points à discuter.
+            </p>
+            <Link className="btn btn-primary" href="/community">
+              Explorer la communauté
+            </Link>
+          </article>
+
+          <article className="language-card">
             <h3>Découvrir la communauté</h3>
             <p>
               Consultez les contributions et participez progressivement
