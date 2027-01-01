@@ -29,6 +29,7 @@ type Contribution = {
 };
 type Profile = { id: string; display_name: string };
 type Language = { id: string; name_fr: string };
+type ReviewItem = { id: string; term: string; translation_fr: string | null; definition: string | null; status: string; rights_status: string; language_id: string; submitted_by: string; created_at: string };
 
 const reportLabels: Record<string, string> = {
   incorrect_information: "Information incorrecte",
@@ -65,6 +66,7 @@ export default function ModerationPage() {
   const [allowed, setAllowed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [reports, setReports] = useState<Report[]>([]);
+  const [reviewItems, setReviewItems] = useState<ReviewItem[]>([]);
   const [contributions, setContributions] = useState<Record<string, Contribution>>({});
   const [profiles, setProfiles] = useState<Record<string, Profile>>({});
   const [languages, setLanguages] = useState<Record<string, string>>({});
@@ -90,26 +92,28 @@ export default function ModerationPage() {
     }
     setAllowed(true);
 
-    const [{ data: reportRows, error: reportError }, { data: languageRows }] = await Promise.all([
+    const [{ data: reportRows, error: reportError }, { data: languageRows }, { data: reviewRows, error: reviewError }] = await Promise.all([
       supabase.from("reports").select("id, contribution_id, reporter_id, reason, details, status, created_at, resolved_at").order("created_at", { ascending: false }).limit(150),
       supabase.from("languages").select("id, name_fr"),
+      supabase.from("contributions").select("id, term, translation_fr, definition, status, rights_status, language_id, submitted_by, created_at").in("status", ["pending", "contested"]).order("created_at", { ascending: true }).limit(100),
     ]);
 
-    if (reportError) {
+    if (reportError || reviewError) {
       setIsError(true);
-      setMessage("Impossible de charger les signalements : " + reportError.message);
+      setMessage("Impossible de charger les files de modération : " + (reportError?.message ?? reviewError?.message));
       setLoading(false);
       return;
     }
 
     const rows = (reportRows ?? []) as Report[];
     setReports(rows);
+    setReviewItems((reviewRows ?? []) as ReviewItem[]);
     const languageMap: Record<string, string> = {};
     (languageRows ?? []).forEach((row: Language) => { languageMap[row.id] = row.name_fr; });
     setLanguages(languageMap);
 
-    const contributionIds = Array.from(new Set(rows.map((row) => row.contribution_id)));
-    const reporterIds = Array.from(new Set(rows.map((row) => row.reporter_id)));
+    const contributionIds = Array.from(new Set([...rows.map((row) => row.contribution_id), ...(reviewRows ?? []).map((row: ReviewItem) => row.id)]));
+    const reporterIds = Array.from(new Set([...rows.map((row) => row.reporter_id), ...(reviewRows ?? []).map((row: ReviewItem) => row.submitted_by)]));
     if (contributionIds.length) {
       const { data } = await supabase.from("contributions")
         .select("id, term, translation_fr, definition, status, rights_status, language_id, submitted_by")
@@ -196,6 +200,26 @@ export default function ModerationPage() {
             </div>
 
             {message && <div className={`notice${isError ? " error" : ""}`} role={isError ? "alert" : "status"}>{message}</div>}
+
+            <div className="moderation-section-heading"><div><span className="eyebrow">FILE PRIORITAIRE</span><h2>Contributions à examiner</h2></div><span>{reviewItems.length} élément(s)</span></div>
+            {reviewItems.length === 0 ? (
+              <div className="community-empty"><h3>Aucune contribution en attente</h3><p>Les contributions en attente ou contestées apparaîtront ici.</p></div>
+            ) : (
+              <div className="moderation-list">{reviewItems.map((item) => (
+                <article className="moderation-card" key={item.id}>
+                  <div className="moderation-card-head"><div><span className="moderation-reason">{languages[item.language_id] ?? "Langue"}</span><span className="community-date">Proposé le {new Date(item.created_at).toLocaleDateString("fr-FR")}</span></div><span className={`status-pill status-${item.status === "pending" ? "pending" : "contested"}`}>{contributionStatusLabels[item.status] ?? item.status}</span></div>
+                  <div className="moderation-contribution"><h3>{item.term}</h3>{item.translation_fr && <p>{item.translation_fr}</p>}{item.definition && <p>{item.definition}</p>}
+                    <div className="moderation-controls">
+                      <label>État communautaire<select value={item.status} disabled={busyId === item.id} onChange={(event) => updateContribution(item as Contribution, { status: event.target.value })}>{Object.entries(contributionStatusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+                      <label>Droits d’utilisation<select value={item.rights_status} disabled={busyId === item.id} onChange={(event) => updateContribution(item as Contribution, { rights_status: event.target.value })}>{Object.entries(rightsLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+                    </div>
+                    <Link className="community-author-link" href={`/members/${item.submitted_by}`}>Voir le profil du contributeur</Link>
+                  </div>
+                </article>
+              ))}</div>
+            )}
+
+            <div className="moderation-section-heading moderation-reports-heading"><div><span className="eyebrow">SUIVI DES ALERTES</span><h2>Signalements de la communauté</h2></div><span>{openCount} à traiter</span></div>
 
             <div className="moderation-filter">
               <label htmlFor="report-filter">Afficher</label>
