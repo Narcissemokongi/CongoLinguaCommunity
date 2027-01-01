@@ -28,6 +28,7 @@ type Contribution = {
   submitted_by: string;
 };
 type Profile = { id: string; display_name: string };
+type Proposal = { id: string; contribution_id: string; proposed_by: string; proposal_type: "correction" | "duplicate"; correction_data: Record<string,string>; duplicate_target_id: string | null; details: string | null; status: "pending" | "approved" | "rejected"; created_at: string };
 type Language = { id: string; name_fr: string };
 type ReviewItem = { id: string; term: string; translation_fr: string | null; definition: string | null; status: string; rights_status: string; language_id: string; submitted_by: string; created_at: string };
 
@@ -67,6 +68,7 @@ export default function ModerationPage() {
   const [loading, setLoading] = useState(true);
   const [reports, setReports] = useState<Report[]>([]);
   const [reviewItems, setReviewItems] = useState<ReviewItem[]>([]);
+  const [proposals, setProposals] = useState<Proposal[]>([]);
   const [contributions, setContributions] = useState<Record<string, Contribution>>({});
   const [profiles, setProfiles] = useState<Record<string, Profile>>({});
   const [languages, setLanguages] = useState<Record<string, string>>({});
@@ -92,15 +94,16 @@ export default function ModerationPage() {
     }
     setAllowed(true);
 
-    const [{ data: reportRows, error: reportError }, { data: languageRows }, { data: reviewRows, error: reviewError }] = await Promise.all([
+    const [{ data: reportRows, error: reportError }, { data: languageRows }, { data: reviewRows, error: reviewError }, { data: proposalRows, error: proposalError }] = await Promise.all([
       supabase.from("reports").select("id, contribution_id, reporter_id, reason, details, status, created_at, resolved_at").order("created_at", { ascending: false }).limit(150),
       supabase.from("languages").select("id, name_fr"),
       supabase.from("contributions").select("id, term, translation_fr, definition, status, rights_status, language_id, submitted_by, created_at").in("status", ["pending", "contested"]).order("created_at", { ascending: true }).limit(100),
+      supabase.from("contribution_proposals").select("id, contribution_id, proposed_by, proposal_type, correction_data, duplicate_target_id, details, status, created_at").eq("status", "pending").order("created_at", { ascending: true }).limit(150),
     ]);
 
-    if (reportError || reviewError) {
+    if (reportError || reviewError || proposalError) {
       setIsError(true);
-      setMessage("Impossible de charger les files de modération : " + (reportError?.message ?? reviewError?.message));
+      setMessage("Impossible de charger les files de modération : " + (reportError?.message ?? reviewError?.message ?? proposalError?.message));
       setLoading(false);
       return;
     }
@@ -108,6 +111,7 @@ export default function ModerationPage() {
     const rows = (reportRows ?? []) as Report[];
     setReports(rows);
     setReviewItems((reviewRows ?? []) as ReviewItem[]);
+    setProposals((proposalRows ?? []) as Proposal[]);
     const languageMap: Record<string, string> = {};
     (languageRows ?? []).forEach((row: Language) => { languageMap[row.id] = row.name_fr; });
     setLanguages(languageMap);
@@ -152,6 +156,16 @@ export default function ModerationPage() {
     setBusyId("");
   }
 
+  async function reviewProposal(proposal: Proposal, decision: "approved" | "rejected") {
+    const note = window.prompt(decision === "approved" ? "Note de validation (facultative) :" : "Motif du refus (facultatif) :");
+    if (note === null) return;
+    setBusyId(proposal.id); setMessage(""); setIsError(false);
+    const { error } = await supabase.rpc("admin_review_contribution_proposal", { p_proposal_id: proposal.id, p_decision: decision, p_review_note: note.trim() || null });
+    if (error) { setIsError(true); setMessage("Décision impossible : " + error.message); }
+    else setMessage(decision === "approved" ? "Proposition acceptée et enregistrée." : "Proposition refusée et historisée.");
+    await loadQueue();
+    setBusyId("");
+  }
   async function updateContribution(item: Contribution, values: { status?: string; rights_status?: string }) {
     setBusyId(item.id); setMessage(""); setIsError(false);
     const { error } = await supabase.from("contributions").update(values).eq("id", item.id);
@@ -219,6 +233,21 @@ export default function ModerationPage() {
               ))}</div>
             )}
 
+            <div className="moderation-section-heading"><div><span className="eyebrow">AMÉLIORATION COLLABORATIVE</span><h2>Corrections et doublons proposés</h2></div><span>{proposals.length} à examiner</span></div>
+            {proposals.length === 0 ? <div className="community-empty"><h3>Aucune proposition d’amélioration</h3><p>Les corrections et doublons signalés par les membres apparaîtront ici.</p></div> : <div className="moderation-list">
+              {proposals.map((proposal) => {
+                const source = contributions[proposal.contribution_id];
+                const target = proposal.duplicate_target_id ? contributions[proposal.duplicate_target_id] : null;
+                const author = profiles[proposal.proposed_by]?.display_name ?? "Un membre";
+                return <article className="moderation-card" key={proposal.id}>
+                  <div className="moderation-card-head"><div><span className="moderation-reason">{proposal.proposal_type === "correction" ? "Correction proposée" : "Doublon potentiel signalé"}</span><span className="community-date">Par {author} · {new Date(proposal.created_at).toLocaleDateString("fr-FR")}</span></div><span className="status-pill status-pending">À examiner</span></div>
+                  {source ? <div className="moderation-contribution"><h3>{source.term}</h3><p>{languages[source.language_id] ?? "Langue"} · {source.status}</p></div> : <p>Contribution d’origine indisponible.</p>}
+                  {proposal.proposal_type === "correction" ? <div className="proposal-diff"><strong>Changements suggérés</strong>{Object.entries(proposal.correction_data ?? {}).map(([key, value]) => <p key={key}><b>{key} :</b> {value}</p>)}</div> : <div className="proposal-diff"><strong>Contribution proposée comme référence</strong><p>{target?.term ?? "Cible non chargée ou supprimée"}</p></div>}
+                  {proposal.details && <p className="moderation-details">{proposal.details}</p>}
+                  <div className="moderation-actions"><button className="btn btn-primary btn-small" disabled={busyId === proposal.id} onClick={() => void reviewProposal(proposal, "approved")}>Accepter</button><button className="btn btn-light btn-small" disabled={busyId === proposal.id} onClick={() => void reviewProposal(proposal, "rejected")}>Refuser</button></div>
+                </article>;
+              })}
+            </div>}
             <div className="moderation-section-heading moderation-reports-heading"><div><span className="eyebrow">SUIVI DES ALERTES</span><h2>Signalements de la communauté</h2></div><span>{openCount} à traiter</span></div>
 
             <div className="moderation-filter">
