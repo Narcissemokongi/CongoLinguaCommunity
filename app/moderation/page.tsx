@@ -109,6 +109,7 @@ export default function ModerationPage() {
     }
 
     const rows = (reportRows ?? []) as Report[];
+    const proposalList = (proposalRows ?? []) as Proposal[];
     setReports(rows);
     setReviewItems((reviewRows ?? []) as ReviewItem[]);
     setProposals(proposalList);
@@ -116,7 +117,6 @@ export default function ModerationPage() {
     (languageRows ?? []).forEach((row: Language) => { languageMap[row.id] = row.name_fr; });
     setLanguages(languageMap);
 
-    const proposalList = (proposalRows ?? []) as Proposal[];
     const contributionIds = Array.from(new Set([...rows.map((row) => row.contribution_id), ...(reviewRows ?? []).map((row: ReviewItem) => row.id), ...proposalList.map((proposal) => proposal.contribution_id), ...proposalList.map((proposal) => proposal.duplicate_target_id).filter((id): id is string => Boolean(id))]));
     const reporterIds = Array.from(new Set([...rows.map((row) => row.reporter_id), ...(reviewRows ?? []).map((row: ReviewItem) => row.submitted_by), ...proposalList.map((proposal) => proposal.proposed_by)]));
     if (contributionIds.length) {
