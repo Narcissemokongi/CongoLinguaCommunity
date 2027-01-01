@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
+import type { RealtimePostgresChangesPayload } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 import BrandLogo from "@/components/brand-logo";
 
@@ -73,7 +74,7 @@ export default function MessagesPage() {
     if (!activeId) { setMessages([]); return; }
     loadMessages(activeId);
     const channel = supabase.channel("messages-" + activeId)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: "conversation_id=eq." + activeId }, (payload) => {
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: "conversation_id=eq." + activeId }, (payload: RealtimePostgresChangesPayload<Message>) => {
         const incoming = payload.new as Message;
         setMessages((current) => current.some((m) => m.id === incoming.id) ? current : [...current, incoming]);
         if (incoming.sender_id !== userId) {
