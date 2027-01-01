@@ -248,14 +248,9 @@ export default function HomePage() {
 
       <footer className="container footer">
         <BrandLogo />
-
-        <p>
-          Préserver nos langues, construire notre avenir.
-        </p>
-
+        <p>Préserver les langues congolaises.</p>
         <p className="copyright">
-          © {new Date().getFullYear()} CongoLingua Community.
-          Tous droits réservés.
+          © {new Date().getFullYear()} CongoLingua Community
         </p>
       </footer>
     </main>
