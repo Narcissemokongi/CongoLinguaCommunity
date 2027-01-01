@@ -15,6 +15,7 @@ export default function DashboardPage() {
   const [displayName, setDisplayName] = useState("");
   const [contributions, setContributions] = useState(0);
   const [votes, setVotes] = useState(0);
+  const [canModerate, setCanModerate] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -47,6 +48,9 @@ export default function DashboardPage() {
       if (profileError) {
         setMessage("Impossible de charger votre profil : " + profileError.message);
       }
+
+      const { data: moderationAccess } = await supabase.rpc("current_user_can_moderate");
+      if (active) setCanModerate(moderationAccess === true);
 
       setDisplayName(
         profile?.display_name ||
@@ -170,6 +174,13 @@ export default function DashboardPage() {
             <p>Votes effectués</p>
           </article>
         </div>
+
+        {canModerate && (
+          <section className="staff-dashboard-card">
+            <div><span className="eyebrow">ESPACE RÉSERVÉ À L’ÉQUIPE</span><h2>Centre de modération</h2><p>Examinez les contributions en attente, traitez les signalements et vérifiez les droits d’utilisation.</p></div>
+            <Link className="btn btn-primary" href="/moderation">Ouvrir la modération</Link>
+          </section>
+        )}
 
         <div className="section-heading">
           <div>
