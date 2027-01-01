@@ -177,7 +177,7 @@ export default function AdminPage() {
         <div className="admin-quality-list">
           {visibleQuality.map(q=><article className="admin-quality-card" key={q.contribution_id}>
             <div><strong>{q.term}</strong><span>{q.language_name} · {q.contribution_type} · par {q.author_name}</span><small>Statut : {q.status} · Droits : {q.rights_status}</small></div>
-            <div className="admin-quality-flags">{q.quality_flags.length?q.quality_flags.map(flag=><span key={flag}>{flag}</span>:<span className="quality-ok">Aucun problème détecté dans les contrôles disponibles</span>}</div>
+            <div className="admin-quality-flags">{q.quality_flags.length ? q.quality_flags.map(flag => <span key={flag}>{flag}</span>) : <span className="quality-ok">Aucun problème détecté dans les contrôles disponibles</span>}</div>
             {Number(q.possible_duplicates)>0&&<small>{q.possible_duplicates} doublon(s) potentiel(s) dans la même langue et le même type.</small>}
             <Link className="btn btn-outline btn-small" href={"/community"}>Examiner dans la communauté</Link>
           </article>)}
