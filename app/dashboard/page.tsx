@@ -16,6 +16,7 @@ export default function DashboardPage() {
   const [contributions, setContributions] = useState(0);
   const [votes, setVotes] = useState(0);
   const [canModerate, setCanModerate] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -51,6 +52,8 @@ export default function DashboardPage() {
 
       const { data: moderationAccess } = await supabase.rpc("current_user_can_moderate");
       if (active) setCanModerate(moderationAccess === true);
+      const { data: adminAccess } = await supabase.rpc("current_user_is_admin");
+      if (active) setIsAdmin(adminAccess === true);
 
       setDisplayName(
         profile?.display_name ||
@@ -174,6 +177,13 @@ export default function DashboardPage() {
             <p>Votes effectués</p>
           </article>
         </div>
+
+        {isAdmin && (
+          <section className="staff-dashboard-card admin-entry-card">
+            <div><span className="eyebrow">ESPACE ADMINISTRATEUR</span><h2>Administration de la plateforme</h2><p>Gérez les rôles, les membres et consultez les indicateurs de CongoLingua Community.</p></div>
+            <Link className="btn btn-primary" href="/admin">Ouvrir l’administration</Link>
+          </section>
+        )}
 
         {canModerate && (
           <section className="staff-dashboard-card">
