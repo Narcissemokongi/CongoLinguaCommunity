@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import BrandLogo from "@/components/brand-logo";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { User, AuthChangeEvent, Session } from "@supabase/supabase-js";
@@ -127,10 +128,7 @@ export default function DashboardPage() {
   return (
     <main>
       <header className="shell topbar">
-        <Link href="/" className="brand">
-          <span className="brand-mark">CL</span>
-          <span>CongoLingua Community</span>
-        </Link>
+        <BrandLogo priority />
 
         <nav className="navlinks">
           <Link href="/">Accueil</Link>
