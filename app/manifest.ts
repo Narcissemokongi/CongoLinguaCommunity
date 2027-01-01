@@ -18,9 +18,9 @@ export default function manifest(): MetadataRoute.Manifest {
     categories: ["education", "utilities"],
     icons: [
       {
-        src: "/icon.svg",
+        src: "/logo-congolingua.png",
         sizes: "any",
-        type: "image/svg+xml",
+        type: "image/png",
         purpose: "any",
       },
     ],
