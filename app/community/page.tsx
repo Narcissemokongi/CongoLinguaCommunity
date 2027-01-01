@@ -56,9 +56,10 @@ export default function CommunityPage() {
 
   const loadData = useCallback(async () => {
     setLoading(true);
-    const [{ data: authData }, { data: languageData }, { data: regionData }, { data: contributionData, error: contributionError }] =
+    // getSession lit la session locale : getUser() déclenchait un aller-retour réseau.
+    const [{ data: sessionData }, { data: languageData }, { data: regionData }, { data: contributionData, error: contributionError }] =
       await Promise.all([
-        supabase.auth.getUser(),
+        supabase.auth.getSession(),
         supabase.from("languages").select("id, name_fr, native_name").eq("is_active", true).order("name_fr"),
         supabase.from("regions").select("id, name_fr").order("name_fr"),
         supabase.from("contributions")
@@ -68,42 +69,47 @@ export default function CommunityPage() {
           .limit(100),
       ]);
 
-    setUser(authData?.user ?? null);
+    const currentUser = sessionData.session?.user ?? null;
+    setUser(currentUser);
     setLanguages(languageData ?? []);
     setRegions(regionData ?? []);
-
-    const authorIds = Array.from(new Set((contributionData ?? []).map((item: Contribution) => item.submitted_by)));
-    if (authorIds.length) {
-      const { data: profileData } = await supabase.from("profiles").select("id, display_name, username").in("id", authorIds);
-      const profileMap: Record<string, PublicProfile> = {};
-      (profileData ?? []).forEach((profile: PublicProfile) => { profileMap[profile.id] = profile; });
-      setProfiles(profileMap);
-    } else {
-      setProfiles({});
-    }
 
     if (contributionError) {
       setError(true);
       setMessage("Impossible de charger les contributions : " + contributionError.message);
       setItems([]);
-    } else {
-      setItems((contributionData ?? []) as Contribution[]);
-      setError(false);
-      setMessage("");
-    }
-
-    if (authData?.user) {
-      const { data: votes } = await supabase
-        .from("votes")
-        .select("contribution_id, vote_type")
-        .eq("user_id", authData.user.id);
-      const mapped: Record<string, Vote["vote_type"]> = {};
-      (votes ?? []).forEach((vote: Vote) => { mapped[vote.contribution_id] = vote.vote_type; });
-      setMyVotes(mapped);
-    } else {
+      setProfiles({});
       setMyVotes({});
+      setLoading(false);
+      return;
     }
 
+    const contributions = (contributionData ?? []) as Contribution[];
+    setItems(contributions);
+
+    const authorIds = Array.from(new Set(contributions.map((item) => item.submitted_by)));
+    const contributionIds = contributions.map((item) => item.id);
+
+    // Les profils et les votes utiles sont récupérés simultanément.
+    const [profileResult, voteResult] = await Promise.all([
+      authorIds.length
+        ? supabase.from("profiles").select("id, display_name, username").in("id", authorIds)
+        : Promise.resolve({ data: [] as PublicProfile[] }),
+      currentUser && contributionIds.length
+        ? supabase.from("votes").select("contribution_id, vote_type").eq("user_id", currentUser.id).in("contribution_id", contributionIds)
+        : Promise.resolve({ data: [] as Vote[] }),
+    ]);
+
+    const profileMap: Record<string, PublicProfile> = {};
+    (profileResult.data ?? []).forEach((profile: PublicProfile) => { profileMap[profile.id] = profile; });
+    setProfiles(profileMap);
+
+    const mappedVotes: Record<string, Vote["vote_type"]> = {};
+    (voteResult.data ?? []).forEach((vote: Vote) => { mappedVotes[vote.contribution_id] = vote.vote_type; });
+    setMyVotes(mappedVotes);
+
+    setError(false);
+    setMessage("");
     setLoading(false);
   }, [supabase]);
 
