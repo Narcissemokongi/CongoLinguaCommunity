@@ -111,13 +111,14 @@ export default function ModerationPage() {
     const rows = (reportRows ?? []) as Report[];
     setReports(rows);
     setReviewItems((reviewRows ?? []) as ReviewItem[]);
-    setProposals((proposalRows ?? []) as Proposal[]);
+    setProposals(proposalList);
     const languageMap: Record<string, string> = {};
     (languageRows ?? []).forEach((row: Language) => { languageMap[row.id] = row.name_fr; });
     setLanguages(languageMap);
 
-    const contributionIds = Array.from(new Set([...rows.map((row) => row.contribution_id), ...(reviewRows ?? []).map((row: ReviewItem) => row.id)]));
-    const reporterIds = Array.from(new Set([...rows.map((row) => row.reporter_id), ...(reviewRows ?? []).map((row: ReviewItem) => row.submitted_by)]));
+    const proposalList = (proposalRows ?? []) as Proposal[];
+    const contributionIds = Array.from(new Set([...rows.map((row) => row.contribution_id), ...(reviewRows ?? []).map((row: ReviewItem) => row.id), ...proposalList.map((proposal) => proposal.contribution_id), ...proposalList.map((proposal) => proposal.duplicate_target_id).filter((id): id is string => Boolean(id))]));
+    const reporterIds = Array.from(new Set([...rows.map((row) => row.reporter_id), ...(reviewRows ?? []).map((row: ReviewItem) => row.submitted_by), ...proposalList.map((proposal) => proposal.proposed_by)]));
     if (contributionIds.length) {
       const { data } = await supabase.from("contributions")
         .select("id, term, translation_fr, definition, status, rights_status, language_id, submitted_by")
