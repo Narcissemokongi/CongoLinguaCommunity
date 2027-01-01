@@ -136,7 +136,7 @@ export default function HomePage() {
       <section className="hero container">
         <div className="hero-content">
           <span className="eyebrow">
-            Le patrimoine linguistique congolais
+            À la source d'une intelligence artificielle congolaise
           </span>
 
           <h1>
@@ -148,9 +148,7 @@ export default function HomePage() {
           </h1>
 
           <p>
-            Une plateforme participative pour documenter, préserver
-            et valoriser les langues de la République démocratique
-            du Congo. Chaque mot compte. Chaque voix contribue.
+            Une plateforme collaborative dédiée à la collecte de données linguistiques en Lingala, Kikongo, Swahili congolais et Tshiluba, pour entraîner notre propre modèle d’intelligence artificielle.
           </p>
 
           <div className="hero-actions">
@@ -181,9 +179,9 @@ export default function HomePage() {
         <aside className="hero-visual" aria-label="Les langues disponibles dans CongoLingua Community">
           <div className="hero-visual-orbit"></div>
           <div className="hero-visual-card">
-            <span className="hero-visual-kicker">UN PATRIMOINE VIVANT</span>
-            <strong>4 langues.<br />Des milliers de voix.</strong>
-            <p>Chaque communauté détient une partie de notre mémoire.</p>
+            <span className="hero-visual-kicker">NOTRE MISSION DE COLLECTE</span>
+            <strong>Construire une IA qui comprend nos langues.</strong>
+            <p>Collecter et structurer des mots, expressions, phrases, traductions, définitions, exemples et enregistrements audio pour constituer un corpus d’entraînement de qualité.</p>
             <div className="hero-language-list">
               <span><b>L</b> Lingala</span>
               <span><b>K</b> Kikongo</span>
@@ -199,10 +197,10 @@ export default function HomePage() {
       <section className="languages-section container" id="langues">
         <div className="section-heading">
           <span className="eyebrow">Nos langues nationales</span>
-          <h2>Une diversité à préserver</h2>
+          <h2>Quatre langues pour bâtir notre modèle</h2>
           <p>
-            Découvrez les langues présentes dans notre communauté
-            et participez à leur documentation.
+            Le corpus se construit progressivement grâce aux contributions
+            des locuteurs et des communautés linguistiques.
           </p>
         </div>
 
@@ -247,14 +245,14 @@ export default function HomePage() {
           <span className="eyebrow">Votre contribution compte</span>
 
           <h2>
-            Un mot aujourd'hui,
-            <br />
-            un patrimoine pour demain.
+            Chaque contribution entraîne l'IA de demain.
           </h2>
 
           <p>
-            Partagez des mots, expressions et phrases de votre langue.
-            Aidez la communauté à vérifier et enrichir les données.
+            Partagez des mots, expressions, phrases, traductions et exemples.
+            Aidez la communauté à vérifier les données qui serviront à entraîner
+            un modèle capable de comprendre, traduire et générer du contenu dans
+            nos langues.
           </p>
 
           <Link
@@ -268,7 +266,7 @@ export default function HomePage() {
 
       <footer className="container footer">
         <BrandLogo />
-        <p>Préserver les langues congolaises.</p>
+        <p>Des données linguistiques congolaises pour une IA construite ici.</p>
         <p className="copyright">
           © {new Date().getFullYear()} CongoLingua Community
         </p>
