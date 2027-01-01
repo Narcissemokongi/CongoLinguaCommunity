@@ -20,6 +20,8 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [notifications, setNotifications] = useState<Array<{ id: string; title: string; message: string; link: string; created_at: string; read_at: string | null }>>([]);
+  const [notificationBusy, setNotificationBusy] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -85,6 +87,15 @@ export default function DashboardPage() {
         setVotes(voteCount ?? 0);
       }
 
+      const { data: notificationRows } = await supabase
+        .from("notifications")
+        .select("id, title, message, link, created_at, read_at")
+        .order("created_at", { ascending: false })
+        .limit(12);
+
+      if (!active) return;
+      setNotifications(notificationRows ?? []);
+
       setLoading(false);
     }
 
@@ -103,6 +114,22 @@ export default function DashboardPage() {
       subscription.unsubscribe();
     };
   }, [router, supabase]);
+
+  async function markNotificationRead(id: string) {
+    setNotificationBusy(id);
+    const { error } = await supabase
+      .from("notifications")
+      .update({ read_at: new Date().toISOString() })
+      .eq("id", id);
+    if (error) {
+      setMessage("Impossible de mettre à jour la notification : " + error.message);
+    } else {
+      setNotifications((current) =>
+        current.map((item) => item.id === id ? { ...item, read_at: new Date().toISOString() } : item)
+      );
+    }
+    setNotificationBusy(null);
+  }
 
   async function handleSignOut() {
     setBusy(true);
@@ -139,6 +166,7 @@ export default function DashboardPage() {
 
         <nav className="navlinks">
           <Link href="/">Accueil</Link>
+          <Link href="/community">Communauté</Link>
           <button
             className="btn btn-light"
             onClick={handleSignOut}
@@ -163,6 +191,40 @@ export default function DashboardPage() {
             {message}
           </div>
         )}
+
+        <section className="notifications-panel" aria-labelledby="notifications-title">
+          <div className="section-heading">
+            <div>
+              <span className="eyebrow">ACTUALITÉS DE VOTRE COMPTE</span>
+              <h2 id="notifications-title">Notifications</h2>
+              <p>Suivez les réactions et les décisions concernant vos contributions.</p>
+            </div>
+            <span className="notification-count">
+              {notifications.filter((item) => !item.read_at).length} non lue(s)
+            </span>
+          </div>
+          {notifications.length === 0 ? (
+            <p className="empty-notifications">Vous n’avez pas encore de notification. Les nouvelles activités apparaîtront ici.</p>
+          ) : (
+            <div className="notification-list">
+              {notifications.map((item) => (
+                <article className={item.read_at ? "notification-item is-read" : "notification-item is-unread"} key={item.id}>
+                  <div className="notification-copy">
+                    <h3>{item.title}</h3>
+                    <p>{item.message}</p>
+                    <small>{new Date(item.created_at).toLocaleString("fr-FR")}</small>
+                    <Link href={item.link || "/community"}>Consulter</Link>
+                  </div>
+                  {!item.read_at && (
+                    <button className="btn btn-light notification-read-button" onClick={() => markNotificationRead(item.id)} disabled={notificationBusy === item.id}>
+                      {notificationBusy === item.id ? "..." : "Marquer comme lue"}
+                    </button>
+                  )}
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
 
         <div className="grid dashboard-stats">
           <article className="language-card">
