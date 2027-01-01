@@ -263,6 +263,11 @@ export default function DashboardPage() {
 
         <div className="language-grid">
           <article className="language-card">
+            <h3>Messagerie privée</h3>
+            <p>Échangez directement avec les autres membres, posez vos questions et partagez vos connaissances.</p>
+            <Link className="btn btn-primary" href="/messages">Ouvrir la messagerie</Link>
+          </article>
+          <article className="language-card">
             <h3>Ajouter une contribution</h3>
             <p>
               Proposez un mot, une expression ou une phrase dans
