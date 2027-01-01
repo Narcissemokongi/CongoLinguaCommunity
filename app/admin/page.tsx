@@ -86,6 +86,31 @@ export default function AdminPage() {
     setAuditLoading(false);
   }
 
+  async function manageLanguage(l: Language) {
+    const name = window.prompt("Nom français :", l.name_fr); if (name === null) return;
+    const native = window.prompt("Nom natif :", l.native_name); if (native === null) return;
+    const code = window.prompt("Code unique :", l.code); if (code === null) return;
+    const active = window.confirm("Garder cette langue active ? (Annuler = désactiver)");
+    setBusy(l.id);
+    const { error: e } = await supabase.rpc("admin_save_language", { p_id:l.id, p_code:code, p_name_fr:name, p_native_name:native, p_description:l.description ?? null, p_is_active:active });
+    setError(!!e); setMessage(e ? e.message : "Langue mise à jour."); await load(); setBusy("");
+  }
+  async function addLanguage() {
+    const code=window.prompt("Code unique (ex. kikongo) :"); if(!code)return;
+    const name=window.prompt("Nom français :"); if(!name)return;
+    const native=window.prompt("Nom natif :"); if(!native)return;
+    const {error:e}=await supabase.rpc("admin_save_language",{p_id:null,p_code:code,p_name_fr:name,p_native_name:native,p_description:null,p_is_active:true});
+    setError(!!e);setMessage(e?e.message:"Langue ajoutée.");await load();
+  }
+  async function manageRegion(r?: Region) {
+    const name=window.prompt("Nom de la région :",r?.name_fr??""); if(name===null||!name.trim())return;
+    const code=window.prompt("Code (facultatif) :",r?.code??""); if(code===null)return;
+    const type=window.prompt("Type : province, city, territory, community ou other",r?.region_type??"province"); if(type===null)return;
+    if(!["province","city","territory","community","other"].includes(type)){setError(true);setMessage("Type de région invalide.");return;}
+    const {error:e}=await supabase.rpc("admin_save_region",{p_id:r?.id??null,p_code:code||null,p_name_fr:name,p_region_type:type,p_parent_region_id:r?.parent_region_id??null});
+    setError(!!e);setMessage(e?e.message:(r?"Région mise à jour.":"Région ajoutée."));await load();
+  }
+
   const shown=members.filter(m=>(m.display_name+" "+(m.email??"")).toLowerCase().includes(filter.toLowerCase()));
   if(loading) return <main className="shell section"><p role="status">Vérification des droits administrateur…</p></main>;
 
@@ -113,10 +138,10 @@ export default function AdminPage() {
           </article>)}
           {shown.length===0&&<div className="community-empty"><h3>Aucun membre trouvé</h3><p>Essayez un autre nom ou une autre adresse e-mail.</p></div>}
         </div>
-        <div className="moderation-section-heading"><div><span className="eyebrow">RÉFÉRENTIEL LINGUISTIQUE</span><h2>Langues actives</h2></div><span>{languages.filter(l=>l.is_active).length} actives</span></div>
-        <div className="admin-reference-grid">{languages.map(l=><article className="admin-reference" key={l.id}><strong>{l.name_fr}</strong><span>{l.native_name} · {l.code}</span><small>{l.is_active?"Active":"Désactivée"}</small></article>)}</div>
-        <div className="moderation-section-heading"><div><span className="eyebrow">COUVERTURE GÉOGRAPHIQUE</span><h2>Régions enregistrées</h2></div><span>{regions.length} régions</span></div>
-        <div className="admin-reference-grid">{regions.map(r=><article className="admin-reference" key={r.id}><strong>{r.name_fr}</strong><span>{r.code}</span><small>{r.region_type}</small></article>)}</div>
+        <div className="moderation-section-heading"><div><span className="eyebrow">RÉFÉRENTIEL LINGUISTIQUE</span><h2>Langues</h2></div><span>{languages.filter(l=>l.is_active).length} actives</span></div><button className="btn btn-primary btn-small" type="button" onClick={()=>void addLanguage()}>Ajouter une langue</button>
+        <div className="admin-reference-grid">{languages.map(l=><article className="admin-reference" key={l.id}><strong>{l.name_fr}</strong><span>{l.native_name} · {l.code}</span><small>{l.is_active?"Active":"Désactivée"}</small><button className="btn btn-outline btn-small" type="button" disabled={busy===l.id} onClick={()=>void manageLanguage(l)}>Modifier</button></article>)}</div>
+        <div className="moderation-section-heading"><div><span className="eyebrow">COUVERTURE GÉOGRAPHIQUE</span><h2>Régions enregistrées</h2></div><span>{regions.length} régions</span></div><button className="btn btn-primary btn-small" type="button" onClick={()=>void manageRegion()}>Ajouter une région</button>
+        <div className="admin-reference-grid">{regions.map(r=><article className="admin-reference" key={r.id}><strong>{r.name_fr}</strong><span>{r.code}</span><small>{r.region_type}</small><button className="btn btn-outline btn-small" type="button" onClick={()=>void manageRegion(r)}>Modifier</button></article>)}</div>
         <p className="admin-note">Les suspensions sont appliquées par Supabase Auth côté serveur. Les décisions de rôle et de statut sont historisées. Un administrateur ne peut pas suspendre son propre compte ni suspendre un autre administrateur depuis cet écran.</p>
       </>}
     </section>
