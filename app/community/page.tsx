@@ -86,7 +86,7 @@ export default function CommunityPage() {
         .select("contribution_id, vote_type")
         .eq("user_id", authData.user.id);
       const mapped: Record<string, Vote["vote_type"]> = {};
-      (votes ?? []).forEach((vote) => { mapped[vote.contribution_id] = vote.vote_type; });
+      (votes ?? []).forEach((vote: Vote) => { mapped[vote.contribution_id] = vote.vote_type; });
       setMyVotes(mapped);
     } else {
       setMyVotes({});
