@@ -7,7 +7,8 @@ import BrandLogo from "@/components/brand-logo";
 import { createClient } from "@/lib/supabase/client";
 
 type Member = { user_id: string; email: string | null; display_name: string; role: "member" | "moderator" | "admin"; joined_at: string; is_suspended: boolean; banned_until: string | null };
-type Audit = { event_type: string; actor_email: string | null; old_role: string | null; new_role: string | null; reason: string | null; created_at: string };\ntype QualityRow = { contribution_id: string; term: string; language_name: string; contribution_type: string; status: string; rights_status: string; submitted_at: string; author_name: string; missing_definition: boolean; missing_translation: boolean; missing_source: boolean; rights_not_authorized: boolean; possible_duplicates: number; quality_flags: string[] };
+type Audit = { event_type: string; actor_email: string | null; old_role: string | null; new_role: string | null; reason: string | null; created_at: string };
+type QualityRow = { contribution_id: string; term: string; language_name: string; contribution_type: string; status: string; rights_status: string; submitted_at: string; author_name: string; missing_definition: boolean; missing_translation: boolean; missing_source: boolean; rights_not_authorized: boolean; possible_duplicates: number; quality_flags: string[] };
 type Language = { id: string; code: string; name_fr: string; native_name: string; is_active: boolean };
 type Region = { id: string; code: string | null; name_fr: string; region_type: string; parent_region_id?: string | null };
 
