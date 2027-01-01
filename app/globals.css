@@ -280,3 +280,32 @@ button:disabled { opacity: .65; cursor: not-allowed; transform: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+
+.contribution-card { width: min(760px, 100%); margin-top: 28px; }
+.contribution-card form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
+.contribution-card .field { min-width: 0; }
+.contribution-card .field:nth-child(1),
+.contribution-card .field:nth-child(2),
+.contribution-card .field:nth-child(4),
+.contribution-card .field:nth-child(5),
+.contribution-card .field:nth-child(6),
+.contribution-card .field:nth-child(8),
+.contribution-card .field:nth-child(9),
+.contribution-card .notice,
+.contribution-card button { grid-column: 1 / -1; }
+.contribution-card input, .contribution-card select, .contribution-card textarea {
+  width: 100%; min-height: 48px; padding: 12px 14px; border: 1px solid #dce3dc;
+  border-radius: 12px; outline: none; color: var(--ink); background: #fff;
+  font: inherit; font-size: 14px; transition: border-color .2s ease, box-shadow .2s ease;
+}
+.contribution-card textarea { resize: vertical; line-height: 1.6; }
+.contribution-card input:focus, .contribution-card select:focus, .contribution-card textarea:focus {
+  border-color: var(--green); box-shadow: 0 0 0 4px rgba(21, 91, 69, .09);
+}
+.contribution-card .btn { width: 100%; margin-top: 18px; }
+@media (max-width: 620px) {
+  .contribution-card { padding: 24px 18px; }
+  .contribution-card form { grid-template-columns: 1fr; }
+  .contribution-card .field, .contribution-card .notice, .contribution-card button { grid-column: 1; }
+}
