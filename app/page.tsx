@@ -26,42 +26,39 @@ export default function HomePage() {
     let mounted = true;
 
     async function loadData() {
-      const { data: languageData } = await supabase
-        .from("languages")
-        .select("id, code, name_fr, native_name, description")
-        .eq("is_active", true)
-        .order("name_fr");
+      // Les données publiques et la session locale se chargent en parallèle.
+      const [languageResult, sessionResult] = await Promise.all([
+        supabase
+          .from("languages")
+          .select("id, code, name_fr, native_name, description")
+          .eq("is_active", true)
+          .order("name_fr"),
+        supabase.auth.getSession(),
+      ]);
 
-      if (mounted && languageData) {
-        setLanguages(languageData);
-      }
+      const session = sessionResult.data.session;
+      if (!mounted) return;
 
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
+      setLanguages(languageResult.data ?? []);
+      setUser(session?.user ?? null);
+      setDisplayName(
+        session?.user?.user_metadata?.display_name ||
+          session?.user?.email?.split("@")[0] ||
+          "Membre"
+      );
+      // Ne pas retarder l'affichage de la page pour le profil facultatif.
+      setLoading(false);
 
-      if (mounted) {
-        setUser(session?.user ?? null);
+      if (session?.user) {
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("display_name")
+          .eq("id", session.user.id)
+          .maybeSingle();
 
-        if (session?.user) {
-          const { data: profile } = await supabase
-            .from("profiles")
-            .select("display_name")
-            .eq("id", session.user.id)
-            .maybeSingle();
-
-          if (mounted) {
-            setDisplayName(
-              profile?.display_name ||
-                session.user.email?.split("@")[0] ||
-                "Membre"
-            );
-          }
+        if (mounted && profile?.display_name) {
+          setDisplayName(profile.display_name);
         }
-      }
-
-      if (mounted) {
-        setLoading(false);
       }
     }
 
