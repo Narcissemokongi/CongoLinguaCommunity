@@ -40,62 +40,23 @@ export default function DashboardPage() {
       const currentUser = sessionData.session.user;
       setUser(currentUser);
 
-      const { data: profile, error: profileError } = await supabase
-        .from("profiles")
-        .select("display_name")
-        .eq("id", currentUser.id)
-        .maybeSingle();
+      const [profileResult, moderationResult, adminResult, contributionResult, voteResult, notificationResult] = await Promise.all([
+        supabase.from("profiles").select("display_name").eq("id", currentUser.id).maybeSingle(),
+        supabase.rpc("current_user_can_moderate"),
+        supabase.rpc("current_user_is_admin"),
+        supabase.from("contributions").select("*", { count: "exact", head: true }).eq("submitted_by", currentUser.id),
+        supabase.from("votes").select("*", { count: "exact", head: true }).eq("user_id", currentUser.id),
+        supabase.from("notifications").select("id, title, message, link, created_at, read_at").order("created_at", { ascending: false }).limit(12),
+      ]);
 
       if (!active) return;
-
-      if (profileError) {
-        setMessage("Impossible de charger votre profil : " + profileError.message);
-      }
-
-      const { data: moderationAccess } = await supabase.rpc("current_user_can_moderate");
-      if (active) setCanModerate(moderationAccess === true);
-      const { data: adminAccess } = await supabase.rpc("current_user_is_admin");
-      if (active) setIsAdmin(adminAccess === true);
-
-      setDisplayName(
-        profile?.display_name ||
-          currentUser.user_metadata?.display_name ||
-          currentUser.email?.split("@")[0] ||
-          "Membre"
-      );
-
-      const { count: contributionCount, error: contributionError } =
-        await supabase
-          .from("contributions")
-          .select("*", { count: "exact", head: true })
-          .eq("submitted_by", currentUser.id);
-
-      if (!active) return;
-
-      if (!contributionError) {
-        setContributions(contributionCount ?? 0);
-      }
-
-      const { count: voteCount, error: voteError } = await supabase
-        .from("votes")
-        .select("*", { count: "exact", head: true })
-        .eq("user_id", currentUser.id);
-
-      if (!active) return;
-
-      if (!voteError) {
-        setVotes(voteCount ?? 0);
-      }
-
-      const { data: notificationRows } = await supabase
-        .from("notifications")
-        .select("id, title, message, link, created_at, read_at")
-        .order("created_at", { ascending: false })
-        .limit(12);
-
-      if (!active) return;
-      setNotifications(notificationRows ?? []);
-
+      if (profileResult.error) setMessage("Impossible de charger votre profil : " + profileResult.error.message);
+      setCanModerate(moderationResult.data === true);
+      setIsAdmin(adminResult.data === true);
+      setDisplayName(profileResult.data?.display_name || currentUser.user_metadata?.display_name || currentUser.email?.split("@")[0] || "Membre");
+      setContributions(contributionResult.count ?? 0);
+      setVotes(voteResult.count ?? 0);
+      setNotifications(notificationResult.data ?? []);
       setLoading(false);
     }
 
