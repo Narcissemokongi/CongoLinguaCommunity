@@ -212,12 +212,17 @@ export default function DashboardPage() {
           </article>
 
           <article className="language-card">
-            <h3>Découvrir la communauté</h3>
+            <h3>Mon profil public</h3>
             <p>
-              Consultez les contributions et participez progressivement
-              à leur validation.
+              Présentez-vous aux autres membres et consultez les contributions
+              publiées sous votre nom.
             </p>
-            <span className="language-code">Bientôt disponible</span>
+            <Link className="btn btn-primary" href={`/members/${user.id}`}>
+              Voir mon profil
+            </Link>
+            <Link className="btn btn-light" href="/profile/edit">
+              Modifier mon profil
+            </Link>
           </article>
         </div>
       </section>
