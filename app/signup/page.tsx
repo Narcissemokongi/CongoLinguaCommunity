@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import BrandLogo from "@/components/brand-logo";
 import { FormEvent, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
@@ -56,10 +57,7 @@ export default function SignupPage() {
   return (
     <main className="form-wrap">
       <section className="form-card">
-        <Link href="/" className="brand">
-          <span className="brand-mark">CL</span>
-          <span>CongoLingua Community</span>
-        </Link>
+        <BrandLogo priority />
 
         <h1>Rejoignez-nous</h1>
 
