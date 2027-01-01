@@ -26,6 +26,7 @@ type Contribution = {
   created_at: string;
 };
 type Vote = { contribution_id: string; vote_type: "confirm" | "contest" };
+type PublicProfile = { id: string; display_name: string; username: string | null };
 
 const typeLabels = { word: "Mot", expression: "Expression", sentence: "Phrase" };
 const statusLabels = {
@@ -43,6 +44,7 @@ export default function CommunityPage() {
   const [items, setItems] = useState<Contribution[]>([]);
   const [languages, setLanguages] = useState<Language[]>([]);
   const [regions, setRegions] = useState<Region[]>([]);
+  const [profiles, setProfiles] = useState<Record<string, PublicProfile>>({});
   const [myVotes, setMyVotes] = useState<Record<string, Vote["vote_type"]>>({});
   const [languageFilter, setLanguageFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("active");
@@ -69,6 +71,16 @@ export default function CommunityPage() {
     setUser(authData?.user ?? null);
     setLanguages(languageData ?? []);
     setRegions(regionData ?? []);
+
+    const authorIds = Array.from(new Set((contributionData ?? []).map((item: Contribution) => item.submitted_by)));
+    if (authorIds.length) {
+      const { data: profileData } = await supabase.from("profiles").select("id, display_name, username").in("id", authorIds);
+      const profileMap: Record<string, PublicProfile> = {};
+      (profileData ?? []).forEach((profile: PublicProfile) => { profileMap[profile.id] = profile; });
+      setProfiles(profileMap);
+    } else {
+      setProfiles({});
+    }
 
     if (contributionError) {
       setError(true);
@@ -244,7 +256,14 @@ export default function CommunityPage() {
                   {item.notes && <p className="community-detail"><strong>Contexte :</strong> {item.notes}</p>}
 
                   <div className="community-card-bottom">
-                    <span className="community-date">Proposé le {new Date(item.created_at).toLocaleDateString("fr-FR")}</span>
+                    <div className="community-author-date">
+                      {profiles[item.submitted_by] ? (
+                        <Link className="community-author-link" href={`/members/${item.submitted_by}`}>
+                          Par {profiles[item.submitted_by].display_name}{profiles[item.submitted_by].username ? ` · @${profiles[item.submitted_by].username}` : ""}
+                        </Link>
+                      ) : <span className="community-date">Membre contributeur</span>}
+                      <span className="community-date">Proposé le {new Date(item.created_at).toLocaleDateString("fr-FR")}</span>
+                    </div>
                     {item.status !== "community_consensus" && (
                       <div className="community-vote-actions">
                         {own ? (
