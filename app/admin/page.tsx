@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/client";
 type Member = { user_id: string; email: string | null; display_name: string; role: "member" | "moderator" | "admin"; joined_at: string; is_suspended: boolean; banned_until: string | null };
 type Audit = { event_type: string; actor_email: string | null; old_role: string | null; new_role: string | null; reason: string | null; created_at: string };
 type QualityRow = { contribution_id: string; term: string; language_name: string; contribution_type: string; status: string; rights_status: string; submitted_at: string; author_name: string; missing_definition: boolean; missing_translation: boolean; missing_source: boolean; rights_not_authorized: boolean; possible_duplicates: number; quality_flags: string[] };
-type Language = { id: string; code: string; name_fr: string; native_name: string; is_active: boolean };
+type Language = { id: string; code: string; name_fr: string; native_name: string; description?: string | null; is_active: boolean };
 type Region = { id: string; code: string | null; name_fr: string; region_type: string; parent_region_id?: string | null };
 
 export default function AdminPage() {
@@ -27,7 +27,10 @@ export default function AdminPage() {
   const [error, setError] = useState(false);
   const [auditFor, setAuditFor] = useState("");
   const [auditRows, setAuditRows] = useState<Audit[]>([]);
-  const [auditLoading, setAuditLoading] = useState(false);\n  const [qualityRows, setQualityRows] = useState<QualityRow[]>([]);\n  const [qualityLoading, setQualityLoading] = useState(false);\n  const [qualityFilter, setQualityFilter] = useState("all");
+  const [auditLoading, setAuditLoading] = useState(false);
+  const [qualityRows, setQualityRows] = useState<QualityRow[]>([]);
+  const [qualityLoading, setQualityLoading] = useState(false);
+  const [qualityFilter, setQualityFilter] = useState("all");
 
   const load = useCallback(async () => {
     setLoading(true); setMessage(""); setError(false);
@@ -50,7 +53,10 @@ export default function AdminPage() {
     setMembers(rows);
     setLanguages((languageResult.data ?? []) as Language[]);
     setRegions((regionResult.data ?? []) as Region[]);
-    setStats({members:userCount.count ?? 0,contributions:contributionCount.count ?? 0,pending:pendingCount.count ?? 0,reports:reportCount.count ?? 0,suspended:rows.filter(m=>m.is_suspended).length});\n    const {data:qualityData,error:qualityError}=await supabase.rpc("admin_contribution_quality");\n    if(qualityError){setError(true);setMessage("Analyse qualité indisponible : "+qualityError.message);}\n    setQualityRows((qualityData??[]) as QualityRow[]);
+    setStats({members:userCount.count ?? 0,contributions:contributionCount.count ?? 0,pending:pendingCount.count ?? 0,reports:reportCount.count ?? 0,suspended:rows.filter(m=>m.is_suspended).length});
+    const {data:qualityData,error:qualityError}=await supabase.rpc("admin_contribution_quality");
+    if(qualityError){setError(true);setMessage("Analyse qualité indisponible : "+qualityError.message);}
+    setQualityRows((qualityData??[]) as QualityRow[]);
     setLoading(false);
   },[router,supabase]);
 
