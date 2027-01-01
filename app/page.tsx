@@ -2,6 +2,7 @@
 
 import type { AuthChangeEvent, Session } from "@supabase/supabase-js";
 import Link from "next/link";
+import BrandLogo from "@/components/brand-logo";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
@@ -99,9 +100,7 @@ export default function HomePage() {
     <main>
       <header className="container">
         <nav className="navbar">
-          <Link href="/" className="logo">
-            CongoLingua<span>Community</span>
-          </Link>
+          <BrandLogo priority />
 
           <div className="nav-actions">
             {!loading && user ? (
@@ -251,9 +250,7 @@ export default function HomePage() {
       </section>
 
       <footer className="container footer">
-        <Link href="/" className="logo">
-          CongoLingua<span>Community</span>
-        </Link>
+        <BrandLogo />
 
         <p>
           Préserver nos langues, construire notre avenir.
