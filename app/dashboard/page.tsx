@@ -1,0 +1,222 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import type { User, AuthChangeEvent, Session } from "@supabase/supabase-js";
+import { createClient } from "@/lib/supabase/client";
+
+export default function DashboardPage() {
+  const router = useRouter();
+  const [supabase] = useState(() => createClient());
+
+  const [user, setUser] = useState<User | null>(null);
+  const [displayName, setDisplayName] = useState("");
+  const [contributions, setContributions] = useState(0);
+  const [votes, setVotes] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadDashboard() {
+      const { data: sessionData, error: sessionError } =
+        await supabase.auth.getSession();
+
+      if (!active) return;
+
+      if (sessionError || !sessionData.session?.user) {
+        router.replace("/login");
+        return;
+      }
+
+      const currentUser = sessionData.session.user;
+      setUser(currentUser);
+
+      const { data: profile, error: profileError } = await supabase
+        .from("profiles")
+        .select("display_name")
+        .eq("id", currentUser.id)
+        .maybeSingle();
+
+      if (!active) return;
+
+      if (profileError) {
+        setMessage("Impossible de charger votre profil : " + profileError.message);
+      }
+
+      setDisplayName(
+        profile?.display_name ||
+          currentUser.user_metadata?.display_name ||
+          currentUser.email?.split("@")[0] ||
+          "Membre"
+      );
+
+      const { count: contributionCount, error: contributionError } =
+        await supabase
+          .from("contributions")
+          .select("*", { count: "exact", head: true })
+          .eq("submitted_by", currentUser.id);
+
+      if (!active) return;
+
+      if (!contributionError) {
+        setContributions(contributionCount ?? 0);
+      }
+
+      const { count: voteCount, error: voteError } = await supabase
+        .from("votes")
+        .select("*", { count: "exact", head: true })
+        .eq("user_id", currentUser.id);
+
+      if (!active) return;
+
+      if (!voteError) {
+        setVotes(voteCount ?? 0);
+      }
+
+      setLoading(false);
+    }
+
+    loadDashboard();
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event: AuthChangeEvent, session: Session | null) => {
+      if (!session) {
+        router.replace("/login");
+      }
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, [router, supabase]);
+
+  async function handleSignOut() {
+    setBusy(true);
+    setMessage("");
+
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+      setMessage(error.message);
+      setBusy(false);
+      return;
+    }
+
+    router.replace("/");
+    router.refresh();
+  }
+
+  if (loading) {
+    return (
+      <main className="shell section">
+        <p role="status">Chargement de votre espace membre...</p>
+      </main>
+    );
+  }
+
+  if (!user) {
+    return null;
+  }
+
+  return (
+    <main>
+      <header className="shell topbar">
+        <Link href="/" className="brand">
+          <span className="brand-mark">CL</span>
+          <span>CongoLingua Community</span>
+        </Link>
+
+        <nav className="navlinks">
+          <Link href="/">Accueil</Link>
+          <button
+            className="btn btn-light"
+            onClick={handleSignOut}
+            disabled={busy}
+          >
+            {busy ? "Déconnexion..." : "Déconnexion"}
+          </button>
+        </nav>
+      </header>
+
+      <section className="shell section">
+        <span className="eyebrow">ESPACE MEMBRE</span>
+        <h1>Bienvenue, {displayName} !</h1>
+        <p>
+          Heureux de vous retrouver dans la communauté qui valorise
+          les langues de la République démocratique du Congo.
+        </p>
+        <p>{user.email}</p>
+
+        {message && (
+          <div className="notice error" role="alert">
+            {message}
+          </div>
+        )}
+
+        <div className="grid dashboard-stats">
+          <article className="language-card">
+            <p>Mes contributions</p>
+            <h2>{contributions}</h2>
+            <p>Contributions envoyées</p>
+          </article>
+
+          <article className="language-card">
+            <p>Mes validations</p>
+            <h2>{votes}</h2>
+            <p>Votes effectués</p>
+          </article>
+        </div>
+
+        <div className="section-heading">
+          <div>
+            <h2>Que souhaitez-vous faire ?</h2>
+            <p>Participez à la documentation de nos langues.</p>
+          </div>
+        </div>
+
+        <div className="language-grid">
+          <article className="language-card">
+            <h3>Ajouter une contribution</h3>
+            <p>
+              Proposez un mot, une expression ou une phrase dans
+              une langue congolaise.
+            </p>
+            <Link className="btn btn-primary" href="/contributions/new">
+              Ajouter une contribution
+            </Link>
+          </article>
+
+          <article className="language-card">
+            <h3>Explorer les langues</h3>
+            <p>
+              Découvrez les langues disponibles dans notre catalogue.
+            </p>
+            <Link className="btn btn-light" href="/#langues">
+              Voir les langues
+            </Link>
+          </article>
+
+          <article className="language-card">
+            <h3>Découvrir la communauté</h3>
+            <p>
+              Consultez les contributions et participez progressivement
+              à leur validation.
+            </p>
+            <span className="language-code">Bientôt disponible</span>
+          </article>
+        </div>
+      </section>
+
+      <footer className="shell footer">
+        CongoLingua Community · Un projet communautaire libre pour valoriser
+        les langues de la RDC.
+      </footer>
+    </main>
+  );
+}

@@ -1,0 +1,269 @@
+"use client";
+
+import type { AuthChangeEvent, Session } from "@supabase/supabase-js";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+
+type Language = {
+  id: string;
+  code: string;
+  name_fr: string;
+  native_name: string;
+  description: string | null;
+};
+
+export default function HomePage() {
+  const [languages, setLanguages] = useState<Language[]>([]);
+  const [user, setUser] = useState<any>(null);
+  const [displayName, setDisplayName] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  const supabase = createClient();
+
+  useEffect(() => {
+    let mounted = true;
+
+    async function loadData() {
+      const { data: languageData } = await supabase
+        .from("languages")
+        .select("id, code, name_fr, native_name, description")
+        .eq("is_active", true)
+        .order("name_fr");
+
+      if (mounted && languageData) {
+        setLanguages(languageData);
+      }
+
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      if (mounted) {
+        setUser(session?.user ?? null);
+
+        if (session?.user) {
+          const { data: profile } = await supabase
+            .from("profiles")
+            .select("display_name")
+            .eq("id", session.user.id)
+            .maybeSingle();
+
+          if (mounted) {
+            setDisplayName(
+              profile?.display_name ||
+                session.user.email?.split("@")[0] ||
+                "Membre"
+            );
+          }
+        }
+      }
+
+      if (mounted) {
+        setLoading(false);
+      }
+    }
+
+    loadData();
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event: AuthChangeEvent, session: Session | null) => {
+      if (!mounted) return;
+
+      setUser(session?.user ?? null);
+
+      if (!session?.user) {
+        setDisplayName("");
+      } else {
+        setDisplayName(
+          session.user.user_metadata?.display_name ||
+            session.user.email?.split("@")[0] ||
+            "Membre"
+        );
+      }
+    });
+
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  async function handleLogout() {
+    await supabase.auth.signOut();
+    window.location.href = "/";
+  }
+
+  return (
+    <main>
+      <header className="container">
+        <nav className="navbar">
+          <Link href="/" className="logo">
+            CongoLingua<span>Community</span>
+          </Link>
+
+          <div className="nav-actions">
+            {!loading && user ? (
+              <>
+                <span className="welcome">
+                  Bonjour, {displayName}
+                </span>
+
+                <Link href="/dashboard" className="btn btn-primary">
+                  Mon espace
+                </Link>
+
+                <button
+                  onClick={handleLogout}
+                  className="btn btn-outline"
+                >
+                  Déconnexion
+                </button>
+              </>
+            ) : (
+              <>
+                <Link href="/login" className="btn btn-outline">
+                  Connexion
+                </Link>
+
+                <Link href="/signup" className="btn btn-primary">
+                  Rejoindre
+                </Link>
+              </>
+            )}
+          </div>
+        </nav>
+      </header>
+
+      <section className="hero container">
+        <div className="hero-content">
+          <span className="eyebrow">
+            Le patrimoine linguistique congolais
+          </span>
+
+          <h1>
+            Nos langues.
+            <br />
+            Notre richesse.
+            <br />
+            <span>Notre communauté.</span>
+          </h1>
+
+          <p>
+            Une plateforme participative pour documenter, préserver
+            et valoriser les langues de la République démocratique
+            du Congo. Chaque mot compte. Chaque voix contribue.
+          </p>
+
+          <div className="hero-actions">
+            {user ? (
+              <Link href="/dashboard" className="btn btn-primary">
+                Accéder à mon espace
+              </Link>
+            ) : (
+              <>
+                <Link href="/signup" className="btn btn-primary">
+                  Participer au projet
+                </Link>
+
+                <Link href="/login" className="btn btn-outline">
+                  Se connecter
+                </Link>
+              </>
+            )}
+          </div>
+
+          <div className="hero-note">
+            Gratuit · Ouvert à tous · Construit par la communauté
+          </div>
+        </div>
+      </section>
+
+      <section className="languages-section container">
+        <div className="section-heading">
+          <span className="eyebrow">Nos langues nationales</span>
+          <h2>Une diversité à préserver</h2>
+          <p>
+            Découvrez les langues présentes dans notre communauté
+            et participez à leur documentation.
+          </p>
+        </div>
+
+        {loading ? (
+          <p>Chargement des langues...</p>
+        ) : languages.length > 0 ? (
+          <div className="language-grid">
+            {languages.map((language) => (
+              <article className="language-card" key={language.id}>
+                <div className="language-icon">
+                  {language.code === "lingala"
+                    ? "L"
+                    : language.code === "kikongo"
+                    ? "K"
+                    : language.code === "swahili_cd"
+                    ? "S"
+                    : language.code === "tshiluba"
+                    ? "T"
+                    : "C"}
+                </div>
+
+                <h3>{language.name_fr}</h3>
+
+                <p className="native-name">
+                  {language.native_name}
+                </p>
+
+                <p>
+                  {language.description ||
+                    "Participez à la collecte et à la valorisation de cette langue."}
+                </p>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p>Aucune langue disponible pour le moment.</p>
+        )}
+      </section>
+
+      <section className="participate-section">
+        <div className="container participate-content">
+          <span className="eyebrow">Votre contribution compte</span>
+
+          <h2>
+            Un mot aujourd'hui,
+            <br />
+            un patrimoine pour demain.
+          </h2>
+
+          <p>
+            Partagez des mots, expressions et phrases de votre langue.
+            Aidez la communauté à vérifier et enrichir les données.
+          </p>
+
+          <Link
+            href={user ? "/dashboard" : "/signup"}
+            className="btn btn-primary"
+          >
+            {user ? "Accéder à mon espace" : "Rejoindre la communauté"}
+          </Link>
+        </div>
+      </section>
+
+      <footer className="container footer">
+        <Link href="/" className="logo">
+          CongoLingua<span>Community</span>
+        </Link>
+
+        <p>
+          Préserver nos langues, construire notre avenir.
+        </p>
+
+        <p className="copyright">
+          © {new Date().getFullYear()} CongoLingua Community.
+          Tous droits réservés.
+        </p>
+      </footer>
+    </main>
+  );
+}
