@@ -283,7 +283,7 @@ export default function CommunityPage() {
                     <span className={`status-pill status-${item.status}`}>{statusLabels[item.status]}</span>
                   </div>
 
-                  <h3>{item.term}</h3>
+                  <h3><Link href={`/community/${item.id}`}>{item.term}</Link></h3>
                   {item.translation_fr && <p className="community-translation">{item.translation_fr}</p>}
                   {item.definition && <p className="community-definition">{item.definition}</p>}
                   {item.variant_name && <p className="community-detail"><strong>Variante :</strong> {item.variant_name}</p>}
