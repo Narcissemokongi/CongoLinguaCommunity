@@ -34,12 +34,12 @@ export default function AdminPage() {
 
   const load = useCallback(async () => {
     setLoading(true); setMessage(""); setError(false);
-    const { data: auth } = await supabase.auth.getUser();
-    if (!auth.user) { router.replace("/login"); return; }
+    const { data: auth } = await supabase.auth.getSession();
+    if (!auth.session?.user) { router.replace("/login"); return; }
     const { data: admin, error: adminError } = await supabase.rpc("current_user_is_admin");
     if (adminError || admin !== true) { setAllowed(false); setLoading(false); return; }
     setAllowed(true);
-    const [memberResult, languageResult, regionResult, userCount, contributionCount, pendingCount, reportCount] = await Promise.all([
+    const [memberResult, languageResult, regionResult, userCount, contributionCount, pendingCount, reportCount, qualityResult] = await Promise.all([
       supabase.rpc("admin_list_members_v2"),
       supabase.from("languages").select("id, code, name_fr, native_name, is_active").order("name_fr"),
       supabase.from("regions").select("id, code, name_fr, region_type").order("name_fr"),
@@ -47,6 +47,7 @@ export default function AdminPage() {
       supabase.from("contributions").select("*", {count:"exact",head:true}),
       supabase.from("contributions").select("*", {count:"exact",head:true}).in("status",["pending","contested"]),
       supabase.from("reports").select("*", {count:"exact",head:true}).in("status",["open","under_review"]),
+      supabase.rpc("admin_contribution_quality"),
     ]);
     if (memberResult.error) { setError(true); setMessage("Chargement des membres impossible : "+memberResult.error.message); }
     const rows=(memberResult.data ?? []) as Member[];
@@ -54,9 +55,8 @@ export default function AdminPage() {
     setLanguages((languageResult.data ?? []) as Language[]);
     setRegions((regionResult.data ?? []) as Region[]);
     setStats({members:userCount.count ?? 0,contributions:contributionCount.count ?? 0,pending:pendingCount.count ?? 0,reports:reportCount.count ?? 0,suspended:rows.filter(m=>m.is_suspended).length});
-    const {data:qualityData,error:qualityError}=await supabase.rpc("admin_contribution_quality");
-    if(qualityError){setError(true);setMessage("Analyse qualité indisponible : "+qualityError.message);}
-    setQualityRows((qualityData??[]) as QualityRow[]);
+    if(qualityResult.error){setError(true);setMessage("Analyse qualité indisponible : "+qualityResult.error.message);}
+    setQualityRows((qualityResult.data??[]) as QualityRow[]);
     setLoading(false);
   },[router,supabase]);
 
