@@ -1427,3 +1427,147 @@ input:focus, select:focus, textarea:focus {
     min-height: 82px;
   }
 }
+
+
+/* ── Responsive pass: téléphones, tablettes et petits ordinateurs ── */
+html, body { width: 100%; max-width: 100%; overflow-x: clip; }
+img, video, iframe, canvas, svg { max-width: 100%; }
+main, section, article, aside, header, footer { min-width: 0; }
+p, h1, h2, h3, h4, label, a, button, small, span { overflow-wrap: anywhere; }
+input, select, textarea, button { max-width: 100%; }
+.shell, .container { min-width: 0; }
+.grid, .language-grid, .dashboard-stats, .member-summary,
+.moderation-stats, .admin-reference-grid, .admin-quality-list,
+.community-list, .entry-detail-grid { min-width: 0; }
+.admin-page, .moderation-page, .community-page, .messages-page,
+.member-page, .entry-detail-page { width: 100%; min-width: 0; }
+.admin-toolbar, .moderation-filter, .moderation-actions,
+.admin-member-actions, .community-vote-actions { min-width: 0; }
+.admin-toolbar input, .admin-toolbar select,
+.moderation-filter select, .moderation-controls select { min-width: 0; }
+table { width: 100%; }
+pre, code { max-width: 100%; overflow-x: auto; }
+.notice, .community-card, .moderation-card, .admin-member,
+.admin-quality-card, .entry-detail-panel, .member-hero { min-width: 0; }
+
+@media (max-width: 900px) {
+  .shell, .container { width: min(100% - 36px, 760px); }
+  .section { padding-top: 38px; padding-bottom: 58px; }
+  .community-toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .community-search { grid-column: 1 / -1; }
+  .entry-detail-grid { grid-template-columns: minmax(0, 1fr); }
+  .admin-reference-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 700px) {
+  .shell, .container { width: calc(100% - 30px); }
+  .navbar, .topbar {
+    min-height: 0;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 9px 12px;
+    padding: 10px 0 12px;
+  }
+  .navbar > .brand-logo, .topbar > .brand-logo { flex: 0 1 auto; }
+  .navbar .brand-logo-image, .topbar .brand-logo-image {
+    width: clamp(118px, 36vw, 158px);
+    max-height: 60px;
+  }
+  .nav-actions, .navlinks {
+    display: flex;
+    max-width: 100%;
+    flex: 1 1 100%;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .nav-actions .welcome { display: none; }
+  .nav-actions .btn, .navlinks .btn {
+    min-height: 38px;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+  .navlinks { font-size: 12px; }
+  .hero { min-height: 0; }
+  .hero h1 { max-width: 100%; font-size: clamp(39px, 9.5vw, 58px); }
+  .hero-actions { width: 100%; }
+  .hero-actions .btn { flex: 1 1 180px; }
+  .section > h1, .admin-page > h1, .moderation-page > h1 {
+    font-size: clamp(30px, 8vw, 42px);
+    line-height: 1.08;
+  }
+  .section-heading { align-items: flex-start; flex-direction: column; }
+  .dashboard-stats, .member-summary, .moderation-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .community-toolbar { grid-template-columns: minmax(0, 1fr); }
+  .community-search { grid-column: 1; }
+  .community-results-head { align-items: flex-start; flex-wrap: wrap; }
+  .community-card { padding: 18px; }
+  .community-card-top { align-items: flex-start; flex-direction: column; }
+  .moderation-card { padding: 18px; }
+  .moderation-card-head { flex-direction: column; }
+  .moderation-controls { grid-template-columns: minmax(0, 1fr); }
+  .moderation-filter { align-items: stretch; flex-direction: column; }
+  .moderation-filter select, .moderation-filter input { width: 100%; }
+  .moderation-actions .btn { flex: 1 1 145px; }
+  .staff-dashboard-card { align-items: stretch; flex-direction: column; }
+  .admin-toolbar { align-items: stretch; flex-direction: column; }
+  .admin-toolbar > * { width: 100%; }
+  .admin-member { align-items: stretch; flex-direction: column; }
+  .admin-member-actions { width: 100%; }
+  .admin-member-actions .btn { flex: 1 1 130px; }
+  .admin-role-control { min-width: 0; }
+  .admin-reference-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .messages-layout { grid-template-columns: minmax(0, 1fr); border-radius: 16px; }
+  .messages-sidebar { max-height: 330px; overflow-y: auto; padding: 15px; }
+  .messages-thread { min-height: 460px; }
+  .thread-header { align-items: flex-start; flex-wrap: wrap; padding: 14px; }
+  .message-list { padding: 14px; }
+  .message-composer { gap: 9px; padding: 12px; }
+  .message-composer textarea { width: 100%; }
+  .contribution-card { width: 100%; }
+  .contribution-card form { grid-template-columns: minmax(0, 1fr); }
+  .contribution-card form > * { grid-column: 1 / -1 !important; }
+  .form-wrap { min-height: 100svh; padding: 18px 12px; }
+  .form-card { width: 100%; padding: 24px 18px; }
+  .footer { flex-wrap: wrap; }
+}
+
+@media (max-width: 480px) {
+  .shell, .container { width: calc(100% - 24px); }
+  .brand-logo-image { max-width: 100%; }
+  .nav-actions, .navlinks { gap: 6px; }
+  .nav-actions .btn, .navlinks .btn { min-height: 36px; padding: 0 10px; font-size: 11px; }
+  .hero h1 { font-size: clamp(36px, 10vw, 48px); }
+  .hero-actions { flex-direction: column; }
+  .hero-actions .btn { width: 100%; }
+  .dashboard-stats, .member-summary, .moderation-stats,
+  .admin-reference-grid { grid-template-columns: minmax(0, 1fr); }
+  .dashboard-stats .language-card { padding: 18px; }
+  .dashboard-stats .language-card h2 { font-size: 34px; }
+  .member-hero { align-items: flex-start; flex-direction: column; padding: 18px; }
+  .member-avatar { width: 76px; height: 76px; flex-basis: 76px; }
+  .community-card h3 { font-size: 23px; }
+  .community-vote-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .community-vote-actions .btn, .moderation-actions .btn,
+  .admin-member-actions .btn { width: 100%; }
+  .moderation-section-heading { align-items: flex-start; flex-direction: column; gap: 7px; }
+  .moderation-section-heading h2 { font-size: 24px; }
+  .thread-header, .message-composer { align-items: stretch; flex-direction: column; }
+  .thread-actions { justify-content: space-between; flex-wrap: wrap; }
+  .message-composer .btn { width: 100%; }
+  .message-bubble { max-width: 94%; }
+  .form-card h1 { font-size: 29px; }
+  .contribution-card { padding: 20px 15px; }
+  .footer { align-items: center; flex-direction: column; text-align: center; }
+  .footer .copyright { width: 100%; margin: 0; }
+}
+
+@media (max-width: 360px) {
+  .shell, .container { width: calc(100% - 20px); }
+  .navbar .brand-logo-image, .topbar .brand-logo-image { width: 112px; }
+  .nav-actions .btn, .navlinks .btn { padding: 0 8px; font-size: 10px; }
+  .eyebrow { max-width: 100%; font-size: 9px; letter-spacing: .06em; }
+  .form-card { padding: 20px 14px; }
+}
